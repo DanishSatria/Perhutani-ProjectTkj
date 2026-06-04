@@ -1,0 +1,53 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  nama      String
+  email     String   @unique
+  password  String
+  role      String   @default("petugas") // "admin" atau "petugas"
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Lahan {
+  id        Int      @id @default(autoincrement())
+  namaBlok  String
+  luas      String
+  zonasi    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Pohon {
+  id        Int            @id @default(autoincrement())
+  jenis     String
+  umur      String
+  lokasi    String
+  status    String
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+  trackers  PohonTracker[]
+}
+
+model PohonTracker {
+  id        Int      @id @default(autoincrement())
+  pohonId   Int
+  pohon     Pohon    @relation(fields: [pohonId], references: [id], onDelete: Cascade)
+  tinggi    Float    // tinggi dalam meter
+  diameter  Float    // diameter dalam cm
+  status    String   // Pertumbuhan, Siap Tebang, Rawan Hama
+  petugas   String   // Nama petugas / "Sensor Otomatis"
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
